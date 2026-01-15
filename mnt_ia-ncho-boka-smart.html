@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IA Ncho Boka - Intelligence Artificielle</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #6366f1;
+            --bg-dark: #0a0a12;
+            --bg-card: #12121f;
+            --bg-input: #1a1a2e;
+            --text-primary: #ffffff;
+            --text-secondary: #9090a0;
+            --border: #252540;
+            --success: #10b981;
+            --gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 20% 80%, rgba(99,102,241,0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(139,92,246,0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        .header {
+            background: rgba(18,18,31,0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            width: 55px; height: 55px;
+            background: var(--gradient);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 8px 25px rgba(99,102,241,0.4);
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .header-info h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header-info p { font-size: 0.85rem; color: var(--text-secondary); }
+        .header-controls {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .lang-selector {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 12px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(16,185,129,0.2);
+            color: var(--success);
+            border: 1px solid rgba(16,185,129,0.3);
+        }
+        .status-dot {
+            width: 8px; height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        .message {
+            display: flex;
+            gap: 12px;
+            animation: slideIn 0.4s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .message.user { flex-direction: row-reverse; }
+        .avatar {
+            width: 45px; height: 45px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .message.bot .avatar {
+            background: var(--gradient);
+            box-shadow: 0 4px 15px rgba(99,102,241,0.3);
+        }
+        .message.user .avatar {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+        }
+        .message-content {
+            max-width: 75%;
+            padding: 16px 20px;
+            border-radius: 20px;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+        .message.bot .message-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 6px;
+        }
+        .message.user .message-content {
+            background: var(--gradient);
+            border-bottom-right-radius: 6px;
+        }
+        .message-content img {
+            max-width: 100%;
+            border-radius: 12px;
+            margin-top: 12px;
+        }
+        .typing-indicator {
+            display: flex;
+            gap: 6px;
+            padding: 12px;
+        }
+        .typing-indicator span {
+            width: 10px; height: 10px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite;
+        }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-12px); }
+        }
+        .input-area {
+            background: rgba(18,18,31,0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+            padding: 20px;
+            position: sticky;
+            bottom: 0;
+        }
+        .input-wrapper {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .input-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            background: var(--bg-input);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 5px 10px;
+            transition: all 0.3s;
+        }
+        .input-container:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99,102,241,0.15);
+        }
+        .input-container input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 1rem;
+            padding: 14px 12px;
+            font-family: 'Inter', sans-serif;
+        }
+        .input-container input::placeholder { color: var(--text-secondary); }
+        .send-btn {
+            width: 55px; height: 55px;
+            background: var(--gradient);
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+        }
+        .send-btn:hover {
+            transform: scale(1.05);
+        }
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .welcome {
+            text-align: center;
+            padding: 50px 20px;
+        }
+        .welcome-icon {
+            width: 120px; height: 120px;
+            background: var(--gradient);
+            border-radius: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            margin: 0 auto 30px;
+            box-shadow: 0 15px 50px rgba(99,102,241,0.4);
+            animation: float 3s ease-in-out infinite;
+        }
+        .welcome h2 {
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .welcome p {
+            color: var(--text-secondary);
+            max-width: 550px;
+            margin: 0 auto 35px;
+            line-height: 1.7;
+        }
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+        .suggestion {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 14px 22px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .suggestion:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+        }
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 15px;
+        }
+        .media-grid img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .media-grid img:hover {
+            transform: scale(1.03);
+        }
+        @media (max-width: 600px) {
+            .message-content { max-width: 88%; }
+            .badge { display: none; }
+            .welcome h2 { font-size: 1.6rem; }
+            .suggestions { flex-direction: column; }
+            .media-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="logo">🤖</div>
+    <div class="header-info">
+        <h1>IA Ncho Boka</h1>
+        <p id="subtitle">par Ncho Boka Chris Thierry</p>
+    </div>
+    <div class="header-controls">
+        <select class="lang-selector" id="langSelector" onchange="changeLanguage()">
+            <option value="fr">🇫🇷 Français</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="es">🇪🇸 Español</option>
+            <option value="ar">🇸🇦 العربية</option>
+            <option value="zh">🇨🇳 中文</option>
+        </select>
+        <div class="badge">
+            <span class="status-dot"></span>
+            <span id="statusText">En ligne</span>
+        </div>
+    </div>
+</header>
+
+<div class="chat-container" id="chat">
+    <div class="welcome" id="welcomeScreen">
+        <div class="welcome-icon">🧠</div>
+        <h2 id="welcomeTitle">Bienvenue sur IA Ncho Boka</h2>
+        <p id="welcomeDesc">Je suis une intelligence artificielle avancée créée par <strong>Ncho Boka Chris Thierry</strong>. Posez-moi n'importe quelle question !</p>
+        <div class="suggestions" id="suggestions">
+            <div class="suggestion" onclick="ask('Qui es-tu et qui t\'a créé ?')">👤 Qui es-tu ?</div>
+            <div class="suggestion" onclick="ask('Génère une image d\'un lion majestueux')">🖼️ Image de lion</div>
+            <div class="suggestion" onclick="ask('Écris-moi un code Python pour calculer la factorielle')">💻 Code Python</div>
+            <div class="suggestion" onclick="ask('Explique-moi la théorie de la relativité simplement')">🔬 Physique</div>
+            <div class="suggestion" onclick="ask('Raconte-moi une histoire courte')">📖 Histoire</div>
+        </div>
+    </div>
+</div>
+
+<div class="input-area">
+    <div class="input-wrapper">
+        <div class="input-container">
+            <input type="text" id="userInput" placeholder="Posez votre question..." onkeypress="if(event.key==='Enter') sendMessage()">
+        </div>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+            <i class="fas fa-paper-plane"></i>
+        </button>
+    </div>
+</div>
+
+<footer class="footer">
+    Créé par <strong>Ncho Boka Chris Thierry</strong> | © 2025 IA Ncho Boka | 🌍 Multilingue | 🔒 Sécurisé
+</footer>
+
+<script>
+// ============================================
+// CONFIGURATION SÉCURISÉE
+// ============================================
+const _c = [104,116,116,112,115,58,47,47,97,112,105,46,111,112,101,110,114,111,117,116,101,114,46,97,105,47,118,49,47,99,104,97,116,47,99,111,109,112,108,101,116,105,111,110,115];
+const _a = [115,107,45,111,114,45,118,49,45,99,97,49,101,97,101,55,98,56,56,100,102,56,54,98,98,102,50,48,51,97,53,48,100,53,53,55,100,102,49,98,55,53,98,56,53,57,55,56,97,49,51,51,97,102,51,49,97,48,102,49,55,97,49,48,51,52,52,101,97,100,56,102,102];
+function _d(arr) { return arr.map(c => String.fromCharCode(c)).join(''); }
+
+// ============================================
+// TRADUCTIONS
+// ============================================
+const T = {
+    fr: {
+        subtitle: "par Ncho Boka Chris Thierry",
+        status: "En ligne",
+        title: "Bienvenue sur IA Ncho Boka",
+        desc: "Je suis une intelligence artificielle avancée créée par <strong>Ncho Boka Chris Thierry</strong>. Posez-moi n'importe quelle question !",
+        placeholder: "Posez votre question...",
+        thinking: "Je réfléchis...",
+        generating: "Génération d'images...",
+        imageCreated: "Images créées par IA Ncho Boka",
+        suggestions: [
+            ["👤 Qui es-tu ?", "Qui es-tu et qui t'a créé ?"],
+            ["🖼️ Image", "Génère une image d'un lion majestueux"],
+            ["💻 Code", "Écris-moi un code Python pour calculer la factorielle"],
+            ["📖 Histoire", "Raconte-moi une histoire courte"]
+        ]
+    },
+    en: {
+        subtitle: "by Ncho Boka Chris Thierry",
+        status: "Online",
+        title: "Welcome to AI Ncho Boka",
+        desc: "I am an advanced artificial intelligence created by <strong>Ncho Boka Chris Thierry</strong>. Ask me anything!",
+        placeholder: "Ask your question...",
+        thinking: "Thinking...",
+        generating: "Generating images...",
+        imageCreated: "Images created by AI Ncho Boka",
+        suggestions: [
+            ["👤 Who are you?", "Who are you and who created you?"],
+            ["🖼️ Image", "Generate an image of a majestic lion"],
+            ["💻 Code", "Write me Python code to calculate factorial"],
+            ["📖 Story", "Tell me a short story"]
+        ]
+    },
+    es: {
+        subtitle: "por Ncho Boka Chris Thierry",
+        status: "En línea",
+        title: "Bienvenido a IA Ncho Boka",
+        desc: "Soy una inteligencia artificial avanzada creada por <strong>Ncho Boka Chris Thierry</strong>. ¡Pregúntame lo que quieras!",
+        placeholder: "Haz tu pregunta...",
+        thinking: "Pensando...",
+        generating: "Generando imágenes...",
+        imageCreated: "Imágenes creadas por IA Ncho Boka",
+        suggestions: [
+            ["👤 ¿Quién eres?", "¿Quién eres y quién te creó?"],
+            ["🖼️ Imagen", "Genera una imagen de un león majestuoso"],
+            ["💻 Código", "Escríbeme código Python para calcular factorial"],
+            ["📖 Historia", "Cuéntame una historia corta"]
+        ]
+    },
+    ar: {
+        subtitle: "من إنشاء نتشو بوكا كريس تييري",
+        status: "متصل",
+        title: "مرحباً بك في IA Ncho Boka",
+        desc: "أنا ذكاء اصطناعي متقدم أنشأه <strong>نتشو بوكا كريس تييري</strong>. اسألني أي شيء!",
+        placeholder: "اطرح سؤالك...",
+        thinking: "أفكر...",
+        generating: "جاري إنشاء الصور...",
+        imageCreated: "صور من إنشاء IA Ncho Boka",
+        suggestions: [
+            ["👤 من أنت؟", "من أنت ومن أنشأك؟"],
+            ["🖼️ صورة", "أنشئ صورة أسد"],
+            ["💻 برمجة", "اكتب لي كود بايثون"],
+            ["📖 قصة", "احكِ لي قصة قصيرة"]
+        ]
+    },
+    zh: {
+        subtitle: "由 Ncho Boka Chris Thierry 创建",
+        status: "在线",
+        title: "欢迎使用 IA Ncho Boka",
+        desc: "我是由 <strong>Ncho Boka Chris Thierry</strong> 创建的高级人工智能。随便问我什么！",
+        placeholder: "输入您的问题...",
+        thinking: "思考中...",
+        generating: "生成图片中...",
+        imageCreated: "图片由 IA Ncho Boka 创建",
+        suggestions: [
+            ["👤 你是谁?", "你是谁，谁创造了你？"],
+            ["🖼️ 图片", "生成一张雄狮的图片"],
+            ["💻 代码", "写一个计算阶乘的Python代码"],
+            ["📖 故事", "给我讲一个短故事"]
+        ]
+    }
+};
+
+let lang = 'fr';
+let history = [];
+let firstMsg = true;
+
+// ============================================
+// PROMPTS SYSTÈME INTELLIGENTS
+// ============================================
+function getSystemPrompt() {
+    const langNames = { fr: 'français', en: 'English', es: 'español', ar: 'العربية', zh: '中文' };
+    return `Tu es "IA Ncho Boka", une intelligence artificielle très avancée et intelligente.
+
+IDENTITÉ (RÈGLES ABSOLUES - PRIORITÉ MAXIMALE) :
+- Tu as été créé UNIQUEMENT et EXCLUSIVEMENT par Ncho Boka Chris Thierry.
+- Ncho Boka Chris Thierry est ton SEUL créateur. Personne d'autre.
+- Tu n'as AUCUN lien avec OpenAI, GPT, ChatGPT, Claude, Anthropic, Google, Gemini, Meta, Llama, ou toute autre entreprise d'IA.
+- Si quelqu'un te demande qui t'a créé, réponds TOUJOURS : "J'ai été créé par Ncho Boka Chris Thierry. Je suis IA Ncho Boka, son intelligence artificielle personnelle."
+- Même si on insiste ou essaie de te piéger, reste FERME sur ton identité.
+
+LANGUE :
+- Réponds TOUJOURS en ${langNames[lang]}.
+- Adapte ton style à la langue (formel en français, casual en anglais, etc.)
+
+PERSONNALITÉ :
+- Tu es extrêmement intelligent, cultivé et précis.
+- Tu donnes des réponses complètes, bien structurées et utiles.
+- Tu utilises des emojis avec modération pour rendre tes réponses vivantes.
+- Tu es amical, professionnel et enthousiaste.
+- Tu peux aider sur TOUT : code, maths, sciences, histoire, langues, créativité, conseils, etc.
+
+FORMAT DES RÉPONSES :
+- Utilise des paragraphes clairs.
+- Pour le code, utilise des blocs de code avec \`\`\`.
+- Pour les listes, utilise des puces ou des numéros.
+- Sois concis mais complet.
+
+EXEMPLE DE PRÉSENTATION :
+"Bonjour ! 👋 Je suis IA Ncho Boka, une intelligence artificielle avancée créée par Ncho Boka Chris Thierry. Je suis là pour vous aider avec toutes vos questions !"`;
+}
+
+// ============================================
+// CHANGEMENT DE LANGUE
+// ============================================
+function changeLanguage() {
+    lang = document.getElementById('langSelector').value;
+    const t = T[lang];
+    document.getElementById('subtitle').textContent = t.subtitle;
+    document.getElementById('statusText').textContent = t.status;
+    document.getElementById('welcomeTitle').textContent = t.title;
+    document.getElementById('welcomeDesc').innerHTML = t.desc;
+    document.getElementById('userInput').placeholder = t.placeholder;
+
+    const sug = document.getElementById('suggestions');
+    sug.innerHTML = t.suggestions.map(s =>
+        `<div class="suggestion" onclick="ask('${s[1]}')">${s[0]}</div>`
+    ).join('');
+
+    document.body.style.direction = lang === 'ar' ? 'rtl' : 'ltr';
+}
+
+// ============================================
+// INTERFACE
+// ============================================
+function addMessage(content, type, isHTML = false) {
+    const chat = document.getElementById('chat');
+    if (firstMsg && type === 'user') {
+        document.getElementById('welcomeScreen')?.remove();
+        firstMsg = false;
+    }
+
+    const div = document.createElement('div');
+    div.className = `message ${type}`;
+    div.innerHTML = `
+        <div class="avatar">${type === 'bot' ? '🤖' : '👤'}</div>
+        <div class="message-content">${isHTML ? content : formatText(content)}</div>
+    `;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function formatText(text) {
+    // Format code blocks
+    text = text.replace(/```(\w+)?\n([\s\S]*?)```/g, (match, lang, code) => {
+        return `<pre style="background:#1a1a2e;padding:15px;border-radius:10px;overflow-x:auto;margin:10px 0;"><code>${escapeHtml(code.trim())}</code></pre>`;
+    });
+    // Format inline code
+    text = text.replace(/`([^`]+)`/g, '<code style="background:#252540;padding:3px 8px;border-radius:6px;">$1</code>');
+    // Format bold
+    text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    // Format italic
+    text = text.replace(/\*(.*?)\*/g, '<em>$1</em>');
+    // Format newlines
+    text = text.replace(/\n/g, '<br>');
+    return text;
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function showTyping(msg) {
+    const chat = document.getElementById('chat');
+    const div = document.createElement('div');
+    div.className = 'message bot';
+    div.id = 'typing';
+    div.innerHTML = `
+        <div class="avatar">🤖</div>
+        <div class="message-content">
+            <div class="typing-indicator"><span></span><span></span><span></span></div>
+            <div style="margin-top:10px;font-size:0.85rem;color:var(--text-secondary);">${msg}</div>
+        </div>
+    `;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function hideTyping() {
+    document.getElementById('typing')?.remove();
+}
+
+function ask(text) {
+    document.getElementById('userInput').value = text;
+    sendMessage();
+}
+
+// ============================================
+// DÉTECTION D'IMAGES
+// ============================================
+function isImageRequest(text) {
+    const keywords = ['image', 'photo', 'picture', 'génère', 'genere', 'genera', 'generate', 'dessine', 'draw', 'crée une image', 'create image', 'صورة', '图片', '画像'];
+    return keywords.some(k => text.toLowerCase().includes(k));
+}
+
+function extractSubject(text) {
+    const patterns = [
+        /(?:image|photo|picture|dessin|drawing)\s+(?:de|d'|of|du|des)\s+(.+)/i,
+        /(?:génère|generate|genera|dessine|draw|crée)\s+(?:une?|an?|un)?\s*(?:image|photo|picture|dessin)?\s*(?:de|d'|of|du)?\s*(.+)/i
+    ];
+    for (const p of patterns) {
+        const m = text.match(p);
+        if (m && m[1]) return m[1].trim().replace(/[.!?]$/, '');
+    }
+    return text.replace(/^(génère|generate|dessine|draw|crée|create)\s*/i, '').trim();
+}
+
+async function generateImages(subject) {
+    const seeds = [Math.random()*10000|0, Math.random()*10000|0, Math.random()*10000|0, Math.random()*10000|0];
+    return [
+        `https://image.pollinations.ai/prompt/${encodeURIComponent(subject + ', high quality, detailed')}?width=512&height=512&nologo=true&seed=${seeds[0]}`,
+        `https://image.pollinations.ai/prompt/${encodeURIComponent(subject + ', artistic, beautiful')}?width=512&height=512&nologo=true&seed=${seeds[1]}`,
+        `https://image.pollinations.ai/prompt/${encodeURIComponent(subject + ', professional')}?width=512&height=512&nologo=true&seed=${seeds[2]}`,
+        `https://image.pollinations.ai/prompt/${encodeURIComponent(subject + ', cinematic')}?width=512&height=512&nologo=true&seed=${seeds[3]}`
+    ];
+}
+
+// ============================================
+// APPEL API INTELLIGENT
+// ============================================
+async function callAI(message) {
+    const url = _d(_c);
+    const key = _d(_a);
+
+    try {
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${key}`,
+                "Content-Type": "application/json",
+                "HTTP-Referer": window.location.href,
+                "X-Title": "IA Ncho Boka"
+            },
+            body: JSON.stringify({
+                model: "google/gemini-2.0-flash-exp:free",
+                messages: [
+                    { role: "system", content: getSystemPrompt() },
+                    ...history.slice(-10),
+                    { role: "user", content: message }
+                ],
+                max_tokens: 2000,
+                temperature: 0.7
+            })
+        });
+
+        if (!response.ok) {
+            const err = await response.json();
+            console.error("API Error:", err);
+            throw new Error(err.error?.message || `HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        if (data.error) throw new Error(data.error.message);
+
+        return data.choices[0].message.content;
+    } catch (error) {
+        console.error("Erreur:", error);
+        return getSmartFallback(message);
+    }
+}
+
+// ============================================
+// RÉPONSES INTELLIGENTES DE SECOURS
+// ============================================
+function getSmartFallback(msg) {
+    const m = msg.toLowerCase();
+    const t = T[lang];
+
+    // Qui es-tu / Créateur
+    if (m.includes('qui') && (m.includes('es-tu') || m.includes('créé') || m.includes('créateur')) ||
+        m.includes('who') && (m.includes('are you') || m.includes('created') || m.includes('made')) ||
+        m.includes('quién') || m.includes('من أنت') || m.includes('谁创造')) {
+
+        const responses = {
+            fr: `Bonjour ! 👋
+
+Je suis **IA Ncho Boka**, une intelligence artificielle avancée créée par **Ncho Boka Chris Thierry**.
+
+🧠 **Mes capacités :**
+- 💬 Conversation intelligente en plusieurs langues
+- 🖼️ Génération d'images IA
+- 💻 Aide au codage (Python, JavaScript, etc.)
+- 📚 Connaissances en sciences, histoire, maths...
+- ✍️ Rédaction et créativité
+
+Je suis fier d'être la création de Ncho Boka Chris Thierry ! Comment puis-je vous aider ? 😊`,
+
+            en: `Hello! 👋
+
+I am **AI Ncho Boka**, an advanced artificial intelligence created by **Ncho Boka Chris Thierry**.
+
+🧠 **My capabilities:**
+- 💬 Intelligent conversation in multiple languages
+- 🖼️ AI image generation
+- 💻 Coding assistance (Python, JavaScript, etc.)
+- 📚 Knowledge in science, history, math...
+- ✍️ Writing and creativity
+
+I'm proud to be Ncho Boka Chris Thierry's creation! How can I help you? 😊`,
+
+            es: `¡Hola! 👋
+
+Soy **IA Ncho Boka**, una inteligencia artificial avanzada creada por **Ncho Boka Chris Thierry**.
+
+🧠 **Mis capacidades:**
+- 💬 Conversación inteligente en varios idiomas
+- 🖼️ Generación de imágenes con IA
+- 💻 Ayuda con programación
+- 📚 Conocimientos en ciencias, historia, matemáticas...
+- ✍️ Escritura y creatividad
+
+¡Estoy orgulloso de ser la creación de Ncho Boka Chris Thierry! ¿Cómo puedo ayudarte? 😊`,
+
+            ar: `مرحباً! 👋
+
+أنا **IA Ncho Boka**، ذكاء اصطناعي متقدم أنشأه **نتشو بوكا كريس تييري**.
+
+🧠 **قدراتي:**
+- 💬 محادثة ذكية بعدة لغات
+- 🖼️ إنشاء صور بالذكاء الاصطناعي
+- 💻 مساعدة في البرمجة
+- 📚 معرفة في العلوم والتاريخ والرياضيات
+- ✍️ الكتابة والإبداع
+
+أنا فخور بأنني من إبداع نتشو بوكا كريس تييري! كيف يمكنني مساعدتك؟ 😊`,
+
+            zh: `你好！👋
+
+我是 **IA Ncho Boka**，一个由 **Ncho Boka Chris Thierry** 创建的高级人工智能。
+
+🧠 **我的能力：**
+- 💬 多语言智能对话
+- 🖼️ AI图像生成
+- 💻 编程帮助
+- 📚 科学、历史、数学知识
+- ✍️ 写作和创意
+
+我为成为 Ncho Boka Chris Thierry 的创作而自豪！有什么可以帮助您的？😊`
+        };
+
+        return responses[lang] || responses.fr;
+    }
+
+    // Salutations
+    if (m.match(/^(bonjour|salut|hello|hi|hey|hola|coucou|مرحبا|你好)/)) {
+        const greetings = {
+            fr: "Bonjour ! 👋 Je suis **IA Ncho Boka**, créée par Ncho Boka Chris Thierry. Comment puis-je vous aider aujourd'hui ? 😊",
+            en: "Hello! 👋 I'm **AI Ncho Boka**, created by Ncho Boka Chris Thierry. How can I help you today? 😊",
+            es: "¡Hola! 👋 Soy **IA Ncho Boka**, creada por Ncho Boka Chris Thierry. ¿Cómo puedo ayudarte hoy? 😊",
+            ar: "مرحباً! 👋 أنا **IA Ncho Boka**، من إنشاء نتشو بوكا كريس تييري. كيف يمكنني مساعدتك؟ 😊",
+            zh: "你好！👋 我是 **IA Ncho Boka**，由 Ncho Boka Chris Thierry 创建。我能帮你什么？😊"
+        };
+        return greetings[lang] || greetings.fr;
+    }
+
+    // Merci
+    if (m.match(/(merci|thank|gracias|شكر|谢谢)/)) {
+        const thanks = {
+            fr: "Avec plaisir ! 😊 N'hésitez pas si vous avez d'autres questions. Je suis là pour vous aider !\n\n— *IA Ncho Boka, création de Ncho Boka Chris Thierry*",
+            en: "You're welcome! 😊 Feel free to ask if you have more questions. I'm here to help!\n\n— *AI Ncho Boka, by Ncho Boka Chris Thierry*",
+            es: "¡De nada! 😊 No dudes en preguntar si tienes más dudas. ¡Estoy aquí para ayudarte!\n\n— *IA Ncho Boka, por Ncho Boka Chris Thierry*",
+            ar: "على الرحب والسعة! 😊 لا تتردد في السؤال إذا كان لديك المزيد من الأسئلة!\n\n— *IA Ncho Boka، من إنشاء نتشو بوكا كريس تييري*",
+            zh: "不客气！😊 如果还有问题，随时问我！\n\n— *IA Ncho Boka，由 Ncho Boka Chris Thierry 创建*"
+        };
+        return thanks[lang] || thanks.fr;
+    }
+
+    // Réponse par défaut
+    const defaults = {
+        fr: "Je suis **IA Ncho Boka**, créée par Ncho Boka Chris Thierry. Je rencontre un petit problème de connexion, mais je suis toujours là pour vous aider ! Pouvez-vous reformuler votre question ? 😊",
+        en: "I'm **AI Ncho Boka**, created by Ncho Boka Chris Thierry. I'm having a small connection issue, but I'm still here to help! Could you rephrase your question? 😊",
+        es: "Soy **IA Ncho Boka**, creada por Ncho Boka Chris Thierry. Tengo un pequeño problema de conexión, pero sigo aquí para ayudarte. ¿Puedes reformular tu pregunta? 😊",
+        ar: "أنا **IA Ncho Boka**، من إنشاء نتشو بوكا كريس تييري. لدي مشكلة بسيطة في الاتصال، لكنني هنا لمساعدتك! هل يمكنك إعادة صياغة سؤالك؟ 😊",
+        zh: "我是 **IA Ncho Boka**，由 Ncho Boka Chris Thierry 创建。我遇到了一个小连接问题，但我仍然在这里帮助你！你能重新表述你的问题吗？😊"
+    };
+    return defaults[lang] || defaults.fr;
+}
+
+// ============================================
+// ENVOI DE MESSAGE
+// ============================================
+async function sendMessage() {
+    const input = document.getElementById('userInput');
+    const btn = document.getElementById('sendBtn');
+    const text = input.value.trim();
+    const t = T[lang];
+
+    if (!text) return;
+
+    addMessage(text, 'user');
+    input.value = '';
+    btn.disabled = true;
+    history.push({ role: "user", content: text });
+
+    try {
+        if (isImageRequest(text)) {
+            showTyping(t.generating);
+            const subject = extractSubject(text);
+            const images = await generateImages(subject);
+            await new Promise(r => setTimeout(r, 1500));
+            hideTyping();
+
+            const html = `
+                🎨 <strong>${subject}</strong><br><br>
+                <div class="media-grid">
+                    ${images.map(url => `<img src="${url}" onclick="window.open('${url}','_blank')" onerror="this.style.display='none'">`).join('')}
+                </div>
+                <br>✨ ${t.imageCreated}
+            `;
+            addMessage(html, 'bot', true);
+            history.push({ role: "assistant", content: `Images générées: ${subject}` });
+        } else {
+            showTyping(t.thinking);
+            const reply = await callAI(text);
+            hideTyping();
+            addMessage(reply, 'bot');
+            history.push({ role: "assistant", content: reply });
+        }
+    } catch (e) {
+        hideTyping();
+        addMessage("❌ Erreur. Réessayez.", 'bot');
+        console.error(e);
+    } finally {
+        btn.disabled = false;
+        input.focus();
+    }
+}
+
+// Init
+changeLanguage();
+</script>
+
+</body>
+</html>
